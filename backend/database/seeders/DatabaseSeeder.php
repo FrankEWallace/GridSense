@@ -3,7 +3,9 @@
 namespace Database\Seeders;
 
 use App\Models\Alert;
+use App\Models\AutomationRule;
 use App\Models\Building;
+use App\Models\EdgeDevice;
 use App\Models\Sensor;
 use App\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
@@ -65,5 +67,53 @@ class DatabaseSeeder extends Seeder
 
         // Hospital alerts
         Alert::create(['building_id' => $hospital->id, 'title' => 'Grid Power Lost', 'message' => 'TANESCO grid supply interrupted — running on generator', 'severity' => 'critical', 'category' => 'electricity']);
+
+        // Edge devices — one gateway per building. The device key is shown ONCE here;
+        // only its hash is stored. Use it in the X-Device-Key header for POST /api/edge/sync.
+        $hotelKey = 'gridsense-demo-key-hotel';
+        $hospitalKey = 'gridsense-demo-key-hospital';
+
+        EdgeDevice::create([
+            'building_id' => $hotel->id,
+            'identifier' => 'gs-edge-0001',
+            'name' => 'Serena Main Block Gateway',
+            'api_key_hash' => Hash::make($hotelKey),
+            'status' => 'online',
+            'firmware_version' => '1.0.0',
+        ]);
+
+        EdgeDevice::create([
+            'building_id' => $hospital->id,
+            'identifier' => 'gs-edge-0002',
+            'name' => 'Muhimbili Gateway',
+            'api_key_hash' => Hash::make($hospitalKey),
+            'status' => 'online',
+            'firmware_version' => '1.0.0',
+        ]);
+
+        // Automation rules — evaluated on the edge in production; mirrored in the cloud.
+        AutomationRule::create([
+            'building_id' => $hotel->id, 'name' => 'Low tank → start pump',
+            'category' => 'water', 'sensor_type' => 'water_level',
+            'operator' => 'lt', 'threshold' => 50, 'action' => 'activate_pump',
+            'alert_severity' => 'medium', 'cooldown_seconds' => 300,
+        ]);
+        AutomationRule::create([
+            'building_id' => $hotel->id, 'name' => 'Grid lost → switch to generator',
+            'category' => 'electricity', 'sensor_type' => 'electricity_meter',
+            'operator' => 'eq', 'threshold' => 0, 'action' => 'switch_backup_power',
+            'alert_severity' => 'critical', 'cooldown_seconds' => 60,
+        ]);
+        AutomationRule::create([
+            'building_id' => $hospital->id, 'name' => 'Grid lost → switch to generator',
+            'category' => 'electricity', 'sensor_type' => 'electricity_meter',
+            'operator' => 'eq', 'threshold' => 0, 'action' => 'switch_backup_power',
+            'alert_severity' => 'critical', 'cooldown_seconds' => 60,
+        ]);
+
+        $this->command->newLine();
+        $this->command->info('Edge device demo keys (X-Device-Key header):');
+        $this->command->line("  gs-edge-0001  →  {$hotelKey}");
+        $this->command->line("  gs-edge-0002  →  {$hospitalKey}");
     }
 }
