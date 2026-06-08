@@ -1,0 +1,30 @@
+# Laravel
+backend/.env
+backend/vendor/
+backend/node_modules/
+backend/storage/logs/*.log
+backend/.phpunit.cache/
+backend/bootstrap/cache/*.php
+
+# React Native Android
+android/node_modules/
+android/.gradle/
+android/android/build/
+android/android/app/build/
+android/.bundle/
+android/android/.idea/
+android/ios/
+*.keystore
+!debug.keystore
+
+# iOS Swift
+ios/build/
+ios/*.xcworkspace
+ios/Pods/
+ios/DerivedData/
+ios/GridSense.xcodeproj/xcuserdata/
+ios/GridSense.xcodeproj/project.xcworkspace/xcuserdata/
+*.DS_Store
+
+# Shared
+.env
