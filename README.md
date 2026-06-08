@@ -18,7 +18,7 @@ dashboards, relays remote commands, and (Phase 2) handles M-Pesa sub-metering & 
 
 ---
 
-## 📚 Documentation
+##  Documentation
 
 The design lives in [`docs/`](./docs) — read these first:
 
