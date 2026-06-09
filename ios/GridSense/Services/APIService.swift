@@ -107,6 +107,12 @@ final class APIService {
         try await requestVoid("/alerts/\(id)/acknowledge", method: "PATCH")
     }
 
+    // MARK: - Sensor Readings
+
+    func getSensorReadings(buildingId: Int, sensorId: Int) async throws -> SensorReadingsResponse {
+        try await request("/buildings/\(buildingId)/sensors/\(sensorId)/readings")
+    }
+
     // MARK: - Controls
 
     func executeControl(action: String, value: Bool, buildingId: Int) async throws {

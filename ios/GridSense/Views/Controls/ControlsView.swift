@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct ControlsView: View {
-    @StateObject private var vm = DashboardViewModel()
+    @EnvironmentObject var vm: DashboardViewModel
     @State private var pending: ControlJob?
 
     struct ControlJob: Identifiable {
@@ -29,7 +29,7 @@ struct ControlsView: View {
                 }
             }
             .navigationTitle("Controls")
-            .task { await vm.loadDashboard() }
+            .task(id: vm.selectedBuildingId) { await vm.loadDashboard() }
             .alert(item: $pending) { job in
                 Alert(
                     title: Text(job.title),

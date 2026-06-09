@@ -1,6 +1,8 @@
 import SwiftUI
 
 struct MainTabView: View {
+    @StateObject private var dashboardVM = DashboardViewModel()
+
     var body: some View {
         TabView {
             DashboardView()
@@ -14,7 +16,11 @@ struct MainTabView: View {
 
             BuildingsView()
                 .tabItem { Label("Buildings", systemImage: "building.2.fill") }
+
+            ProfileView()
+                .tabItem { Label("Profile", systemImage: "person.circle.fill") }
         }
         .tint(Color(red: 0, green: 0.831, blue: 0.639))
+        .environmentObject(dashboardVM)
     }
 }

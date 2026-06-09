@@ -66,6 +66,18 @@ export interface DashboardData {
   security_armed: boolean;
 }
 
+export interface SensorReading {
+  value: number;
+  recorded_at: string;
+}
+
+export interface SensorReadingsResponse {
+  sensor_id: number;
+  sensor_name: string;
+  unit: string;
+  readings: SensorReading[];
+}
+
 // MARK: - Mock Data
 
 export const MOCK_BUILDING: Building = {

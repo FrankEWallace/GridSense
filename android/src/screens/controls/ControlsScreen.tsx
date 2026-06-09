@@ -6,6 +6,7 @@ import {
 import {api} from '../../services/api';
 import {DashboardData} from '../../types';
 import {MOCK_DASHBOARD} from '../../types';
+import {useBuilding} from '../../context/BuildingContext';
 
 const TEAL = '#00D4A3';
 
@@ -48,16 +49,17 @@ function SectionCard({title, icon, color, children}: {title: string; icon: strin
 }
 
 export default function ControlsScreen() {
+  const {selectedBuildingId} = useBuilding();
   const [data, setData] = useState<DashboardData | null>(null);
 
   const load = useCallback(async () => {
     try {
-      const result = await api.dashboard.get(1);
+      const result = await api.dashboard.get(selectedBuildingId);
       setData(result);
     } catch {
       setData(MOCK_DASHBOARD);
     }
-  }, []);
+  }, [selectedBuildingId]);
 
   useEffect(() => { load(); }, [load]);
 
@@ -69,7 +71,7 @@ export default function ControlsScreen() {
         style: 'destructive',
         onPress: async () => {
           try {
-            await api.controls.execute(action, value, 1);
+            await api.controls.execute(action, value, selectedBuildingId);
             await load();
           } catch {
             await load();
@@ -77,7 +79,7 @@ export default function ControlsScreen() {
         },
       },
     ]);
-  }, [load]);
+  }, [load, selectedBuildingId]);
 
   if (!data) {
     return (

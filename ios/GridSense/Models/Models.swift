@@ -127,6 +127,34 @@ struct DashboardData: Codable {
     }
 }
 
+// MARK: - Sensor Readings
+
+struct SensorReading: Identifiable, Codable {
+    let value: Double
+    let recordedAt: String
+
+    var id: String { recordedAt }
+
+    enum CodingKeys: String, CodingKey {
+        case value
+        case recordedAt = "recorded_at"
+    }
+}
+
+struct SensorReadingsResponse: Codable {
+    let sensorId: Int
+    let sensorName: String
+    let unit: String
+    let readings: [SensorReading]
+
+    enum CodingKeys: String, CodingKey {
+        case sensorId = "sensor_id"
+        case sensorName = "sensor_name"
+        case unit
+        case readings
+    }
+}
+
 // MARK: - Control
 
 struct ControlAction: Codable {

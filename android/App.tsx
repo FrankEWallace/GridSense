@@ -3,6 +3,7 @@ import {StatusBar} from 'react-native';
 import {NavigationContainer} from '@react-navigation/native';
 import {SafeAreaProvider} from 'react-native-safe-area-context';
 import {AuthProvider} from './src/context/AuthContext';
+import {BuildingProvider} from './src/context/BuildingContext';
 import AppNavigator from './src/navigation/AppNavigator';
 
 export default function App() {
@@ -10,9 +11,11 @@ export default function App() {
     <SafeAreaProvider>
       <StatusBar barStyle="light-content" backgroundColor="#1A2E4A" />
       <AuthProvider>
-        <NavigationContainer>
-          <AppNavigator />
-        </NavigationContainer>
+        <BuildingProvider>
+          <NavigationContainer>
+            <AppNavigator />
+          </NavigationContainer>
+        </BuildingProvider>
       </AuthProvider>
     </SafeAreaProvider>
   );

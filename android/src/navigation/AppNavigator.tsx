@@ -8,6 +8,9 @@ import DashboardScreen from '../screens/dashboard/DashboardScreen';
 import AlertsScreen from '../screens/alerts/AlertsScreen';
 import ControlsScreen from '../screens/controls/ControlsScreen';
 import BuildingsScreen from '../screens/buildings/BuildingsScreen';
+import BuildingDetailScreen from '../screens/buildings/BuildingDetailScreen';
+import SensorDetailScreen from '../screens/sensors/SensorDetailScreen';
+import ProfileScreen from '../screens/profile/ProfileScreen';
 
 const Stack = createNativeStackNavigator();
 const Tab = createBottomTabNavigator();
@@ -15,11 +18,12 @@ const Tab = createBottomTabNavigator();
 const NAVY = '#1A2E4A';
 const TEAL = '#00D4A3';
 
-const TAB_ICONS: Record<string, {active: string; inactive: string}> = {
-  Dashboard: {active: '📊', inactive: '📊'},
-  Alerts: {active: '🔔', inactive: '🔔'},
-  Controls: {active: '🎛️', inactive: '🎛️'},
-  Buildings: {active: '🏢', inactive: '🏢'},
+const TAB_ICONS: Record<string, string> = {
+  Dashboard: '📊',
+  Alerts: '🔔',
+  Controls: '🎛️',
+  Buildings: '🏢',
+  Profile: '👤',
 };
 
 function MainTabs() {
@@ -28,7 +32,7 @@ function MainTabs() {
       screenOptions={({route}) => ({
         tabBarIcon: ({focused}) => (
           <Text style={{fontSize: 20, opacity: focused ? 1 : 0.5}}>
-            {TAB_ICONS[route.name]?.active ?? '●'}
+            {TAB_ICONS[route.name] ?? '●'}
           </Text>
         ),
         tabBarActiveTintColor: TEAL,
@@ -48,6 +52,7 @@ function MainTabs() {
       <Tab.Screen name="Alerts" component={AlertsScreen} />
       <Tab.Screen name="Controls" component={ControlsScreen} />
       <Tab.Screen name="Buildings" component={BuildingsScreen} />
+      <Tab.Screen name="Profile" component={ProfileScreen} />
     </Tab.Navigator>
   );
 }
@@ -58,7 +63,33 @@ export default function AppNavigator() {
   return (
     <Stack.Navigator screenOptions={{headerShown: false}}>
       {isAuthenticated ? (
-        <Stack.Screen name="Main" component={MainTabs} />
+        <>
+          <Stack.Screen name="Main" component={MainTabs} />
+          <Stack.Screen
+            name="BuildingDetail"
+            component={BuildingDetailScreen}
+            options={({route}: any) => ({
+              headerShown: true,
+              title: (route.params as any)?.building?.name ?? 'Building',
+              headerStyle: {backgroundColor: NAVY},
+              headerTintColor: '#FFFFFF',
+              headerTitleStyle: {fontWeight: '700'},
+              headerBackTitleVisible: false,
+            })}
+          />
+          <Stack.Screen
+            name="SensorDetail"
+            component={SensorDetailScreen}
+            options={({route}: any) => ({
+              headerShown: true,
+              title: (route.params as any)?.sensor?.name ?? 'Sensor',
+              headerStyle: {backgroundColor: NAVY},
+              headerTintColor: '#FFFFFF',
+              headerTitleStyle: {fontWeight: '700'},
+              headerBackTitleVisible: false,
+            })}
+          />
+        </>
       ) : (
         <Stack.Screen name="Login" component={LoginScreen} />
       )}

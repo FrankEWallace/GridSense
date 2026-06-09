@@ -1,7 +1,7 @@
 import React, {useEffect, useState, useCallback} from 'react';
 import {
   View, Text, FlatList, StyleSheet,
-  RefreshControl, ActivityIndicator,
+  RefreshControl, ActivityIndicator, TouchableOpacity,
 } from 'react-native';
 import {api} from '../../services/api';
 import {Building, SystemStatus} from '../../types';
@@ -22,7 +22,7 @@ const TYPE_ICONS: Record<string, string> = {
   hotel: '🏨', hospital: '🏥', office: '🏢', residential: '🏠', commercial: '🏬',
 };
 
-function BuildingCard({building}: {building: Building}) {
+function BuildingCard({building, onPress}: {building: Building; onPress: () => void}) {
   const overallStatus = (): SystemStatus => {
     const ss = [building.electricity_status, building.water_status, building.security_status];
     if (ss.includes('critical')) return 'critical';
@@ -33,7 +33,7 @@ function BuildingCard({building}: {building: Building}) {
   const color = statusColor(overallStatus());
 
   return (
-    <View style={styles.card}>
+    <TouchableOpacity style={styles.card} onPress={onPress} activeOpacity={0.75}>
       <View style={[styles.typeIcon, {backgroundColor: color + '1A'}]}>
         <Text style={{fontSize: 24}}>{TYPE_ICONS[building.type] ?? '🏗️'}</Text>
       </View>
@@ -53,11 +53,13 @@ function BuildingCard({building}: {building: Building}) {
           <Text style={styles.alertBadgeText}>{building.active_alerts}</Text>
         </View>
       ) : null}
-    </View>
+
+      <Text style={styles.chevron}>›</Text>
+    </TouchableOpacity>
   );
 }
 
-export default function BuildingsScreen() {
+export default function BuildingsScreen({navigation}: any) {
   const [buildings, setBuildings] = useState<Building[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -96,7 +98,12 @@ export default function BuildingsScreen() {
       keyExtractor={item => String(item.id)}
       contentContainerStyle={styles.list}
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={TEAL} />}
-      renderItem={({item}) => <BuildingCard building={item} />}
+      renderItem={({item}) => (
+        <BuildingCard
+          building={item}
+          onPress={() => navigation.navigate('BuildingDetail', {building: item})}
+        />
+      )}
     />
   );
 }
@@ -121,4 +128,5 @@ const styles = StyleSheet.create({
     backgroundColor: '#FF3B30', alignItems: 'center', justifyContent: 'center',
   },
   alertBadgeText: {fontSize: 12, fontWeight: '700', color: '#FFF'},
+  chevron: {fontSize: 22, color: '#C7C7CC'},
 });

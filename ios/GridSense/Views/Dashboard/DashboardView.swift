@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct DashboardView: View {
-    @StateObject private var vm = DashboardViewModel()
+    @EnvironmentObject var vm: DashboardViewModel
 
     var body: some View {
         NavigationStack {
@@ -25,7 +25,31 @@ struct DashboardView: View {
             }
             .navigationTitle("Dashboard")
             .navigationBarTitleDisplayMode(.large)
-            .task { await vm.loadDashboard() }
+            .toolbar {
+                if vm.buildings.count > 1 {
+                    ToolbarItem(placement: .navigationBarTrailing) {
+                        Menu {
+                            ForEach(vm.buildings) { b in
+                                Button {
+                                    Task { await vm.selectBuilding(id: b.id) }
+                                } label: {
+                                    if b.id == vm.selectedBuildingId {
+                                        Label(b.name, systemImage: "checkmark")
+                                    } else {
+                                        Text(b.name)
+                                    }
+                                }
+                            }
+                        } label: {
+                            Image(systemName: "building.2")
+                        }
+                    }
+                }
+            }
+            .task(id: vm.selectedBuildingId) {
+                if vm.buildings.isEmpty { await vm.loadBuildings() }
+                await vm.loadDashboard()
+            }
             .refreshable { await vm.loadDashboard() }
         }
     }

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Building;
+use App\Models\Sensor;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -71,6 +72,28 @@ class BuildingController extends Controller
             'backup_power_active' => $building->backup_power_active,
             'pump_status' => $building->pump_status,
             'security_armed' => $building->security_armed,
+        ]);
+    }
+
+    public function sensorReadings(Request $request, Building $building, Sensor $sensor): JsonResponse
+    {
+        $this->authorizeBuilding($request, $building);
+        abort_if($sensor->building_id !== $building->id, 404);
+
+        $readings = $sensor->readings()
+            ->orderBy('recorded_at', 'desc')
+            ->limit(48)
+            ->get()
+            ->map(fn ($r) => [
+                'value' => $r->value,
+                'recorded_at' => $r->recorded_at->toIso8601String(),
+            ]);
+
+        return response()->json([
+            'sensor_id' => $sensor->id,
+            'sensor_name' => $sensor->name,
+            'unit' => $sensor->unit,
+            'readings' => $readings,
         ]);
     }
 
