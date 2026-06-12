@@ -7,6 +7,7 @@ use App\Models\AutomationRule;
 use App\Models\Building;
 use App\Models\EdgeDevice;
 use App\Models\Sensor;
+use App\Models\SensorReading;
 use App\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
@@ -50,16 +51,16 @@ class DatabaseSeeder extends Seeder
             'security_armed' => true,
         ]);
 
-        // Hotel sensors
-        Sensor::create(['building_id' => $hotel->id, 'name' => 'Main Grid Feed', 'type' => 'electricity_meter', 'unit' => 'kW', 'status' => 'normal', 'current_value' => 142.5]);
-        Sensor::create(['building_id' => $hotel->id, 'name' => 'Rooftop Tank A', 'type' => 'water_level', 'unit' => '%', 'status' => 'warning', 'current_value' => 68.0]);
+        // Hotel sensors — store refs for history seeding
+        $hotelGrid = Sensor::create(['building_id' => $hotel->id, 'name' => 'Main Grid Feed', 'type' => 'electricity_meter', 'unit' => 'kW', 'status' => 'normal', 'current_value' => 142.5]);
+        $hotelTank = Sensor::create(['building_id' => $hotel->id, 'name' => 'Rooftop Tank A', 'type' => 'water_level', 'unit' => '%', 'status' => 'warning', 'current_value' => 68.0]);
         Sensor::create(['building_id' => $hotel->id, 'name' => 'Main Entrance', 'type' => 'motion_sensor', 'unit' => '', 'status' => 'normal', 'current_value' => 1]);
         Sensor::create(['building_id' => $hotel->id, 'name' => 'Generator Output', 'type' => 'electricity_meter', 'unit' => 'kW', 'status' => 'offline', 'current_value' => 0]);
 
         // Hospital sensors
         Sensor::create(['building_id' => $hospital->id, 'name' => 'Main Grid', 'type' => 'electricity_meter', 'unit' => 'kW', 'status' => 'critical', 'current_value' => 0]);
-        Sensor::create(['building_id' => $hospital->id, 'name' => 'Generator', 'type' => 'electricity_meter', 'unit' => 'kW', 'status' => 'normal', 'current_value' => 85.0]);
-        Sensor::create(['building_id' => $hospital->id, 'name' => 'Water Tank', 'type' => 'water_level', 'unit' => '%', 'status' => 'normal', 'current_value' => 91.0]);
+        $hospitalGen = Sensor::create(['building_id' => $hospital->id, 'name' => 'Generator', 'type' => 'electricity_meter', 'unit' => 'kW', 'status' => 'normal', 'current_value' => 85.0]);
+        $hospitalTank = Sensor::create(['building_id' => $hospital->id, 'name' => 'Water Tank', 'type' => 'water_level', 'unit' => '%', 'status' => 'normal', 'current_value' => 91.0]);
 
         // Hotel alerts
         Alert::create(['building_id' => $hotel->id, 'title' => 'Low Water Level', 'message' => 'Tank A at 68% — consider activating pump', 'severity' => 'medium', 'category' => 'water']);
@@ -68,8 +69,7 @@ class DatabaseSeeder extends Seeder
         // Hospital alerts
         Alert::create(['building_id' => $hospital->id, 'title' => 'Grid Power Lost', 'message' => 'TANESCO grid supply interrupted — running on generator', 'severity' => 'critical', 'category' => 'electricity']);
 
-        // Edge devices — one gateway per building. The device key is shown ONCE here;
-        // only its hash is stored. Use it in the X-Device-Key header for POST /api/edge/sync.
+        // Edge devices
         $hotelKey = 'gridsense-demo-key-hotel';
         $hospitalKey = 'gridsense-demo-key-hospital';
 
@@ -91,7 +91,7 @@ class DatabaseSeeder extends Seeder
             'firmware_version' => '1.0.0',
         ]);
 
-        // Automation rules — evaluated on the edge in production; mirrored in the cloud.
+        // Automation rules
         AutomationRule::create([
             'building_id' => $hotel->id, 'name' => 'Low tank → start pump',
             'category' => 'water', 'sensor_type' => 'water_level',
@@ -110,6 +110,23 @@ class DatabaseSeeder extends Seeder
             'operator' => 'eq', 'threshold' => 0, 'action' => 'switch_backup_power',
             'alert_severity' => 'critical', 'cooldown_seconds' => 60,
         ]);
+
+        // Historical readings — 24 hourly samples per chartable sensor for demo charts
+        for ($h = 23; $h >= 0; $h--) {
+            $t = now()->subHours($h);
+            // Hotel grid: sine-wave pattern simulating day/night load (peak at noon)
+            $gridKw = round(110 + 50 * sin(M_PI * (23 - $h) / 23) + rand(-6, 6), 1);
+            SensorReading::create(['sensor_id' => $hotelGrid->id, 'value' => $gridKw, 'recorded_at' => $t]);
+            // Hotel tank: gradual drain with a refill event around hour 18
+            $tankPct = $h > 5 ? round(max(35, 85 - $h * 1.2 + rand(-2, 2)), 1) : round(min(95, 45 + (5 - $h) * 9 + rand(-2, 2)), 1);
+            SensorReading::create(['sensor_id' => $hotelTank->id, 'value' => $tankPct, 'recorded_at' => $t]);
+            // Hospital generator
+            $genKw = round(80 + 12 * sin(M_PI * (23 - $h) / 12) + rand(-4, 4), 1);
+            SensorReading::create(['sensor_id' => $hospitalGen->id, 'value' => $genKw, 'recorded_at' => $t]);
+            // Hospital water tank: stable high level
+            $hospTank = round(max(75, 93 - $h * 0.3 + rand(-1, 1)), 1);
+            SensorReading::create(['sensor_id' => $hospitalTank->id, 'value' => $hospTank, 'recorded_at' => $t]);
+        }
 
         $this->command->newLine();
         $this->command->info('Edge device demo keys (X-Device-Key header):');

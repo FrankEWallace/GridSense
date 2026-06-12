@@ -28,10 +28,14 @@ Route::middleware('auth:sanctum')->group(function () {
 
     // Controls
     Route::post('/controls', [ControlController::class, 'execute']);
+
+    // Sensor reading history (for charts)
+    Route::get('/buildings/{building}/sensors/{sensor}/readings', [BuildingController::class, 'sensorReadings']);
 });
 
 // Edge device telemetry sync (device-key auth, not a user token).
 // See docs/EDGE_SYNC.md for the full contract.
 Route::middleware('edge.auth')->group(function () {
     Route::post('/edge/sync', [EdgeController::class, 'sync']);
+    Route::get('/edge/rules', [EdgeController::class, 'rules']);
 });

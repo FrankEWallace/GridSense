@@ -1,6 +1,6 @@
 import axios, {AxiosInstance} from 'axios';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import {AuthResponse, Building, DashboardData, Alert} from '../types';
+import {AuthResponse, Building, DashboardData, Alert, SensorReadingsResponse} from '../types';
 
 const BASE_URL = 'http://10.0.2.2:8000/api'; // 10.0.2.2 = localhost on Android emulator
 
@@ -74,6 +74,13 @@ export const api = {
   controls: {
     async execute(action: string, value: boolean, buildingId: number): Promise<void> {
       await client.post('/controls', {action, value, building_id: buildingId});
+    },
+  },
+
+  sensors: {
+    async readings(buildingId: number, sensorId: number): Promise<SensorReadingsResponse> {
+      const {data} = await client.get<SensorReadingsResponse>(`/buildings/${buildingId}/sensors/${sensorId}/readings`);
+      return data;
     },
   },
 };

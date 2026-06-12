@@ -6,10 +6,14 @@ struct BuildingsView: View {
     var body: some View {
         NavigationStack {
             List(vm.buildings) { building in
-                BuildingRow(building: building)
-                    .listRowInsets(EdgeInsets(top: 6, leading: 16, bottom: 6, trailing: 16))
-                    .listRowSeparator(.hidden)
-                    .listRowBackground(Color.clear)
+                NavigationLink {
+                    BuildingDetailView(building: building)
+                } label: {
+                    BuildingRow(building: building)
+                }
+                .listRowInsets(EdgeInsets(top: 6, leading: 16, bottom: 6, trailing: 16))
+                .listRowSeparator(.hidden)
+                .listRowBackground(Color.clear)
             }
             .listStyle(.plain)
             .navigationTitle("Buildings")
@@ -74,8 +78,6 @@ struct BuildingRow: View {
                     .font(.system(size: 13, weight: .bold)).foregroundColor(.white)
                     .frame(width: 26, height: 26).background(.red).clipShape(Circle())
             }
-
-            Image(systemName: "chevron.right").font(.caption).foregroundColor(.secondary)
         }
         .padding()
         .background(Color(.systemBackground))

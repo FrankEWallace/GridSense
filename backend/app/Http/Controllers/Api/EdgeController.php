@@ -118,17 +118,35 @@ class EdgeController extends Controller
             'rejected' => $rejected,
             'automation_fired' => $fired,
             'commands' => [], // remote-control queue: see docs/EDGE_SYNC.md §5 (Phase 1.5)
-            'rules' => $building->automationRules()->where('is_enabled', true)->get()->map(fn ($rule) => [
-                'id' => $rule->id,
-                'sensor_type' => $rule->sensor_type,
-                'operator' => $rule->operator,
-                'threshold' => $rule->threshold,
-                'action' => $rule->action,
-                'cooldown_seconds' => $rule->cooldown_seconds,
-                'enabled' => $rule->is_enabled,
-            ]),
+            'rules' => $this->buildRulesPayload($building),
             'config' => ['sync_interval_seconds' => 30],
             'server_time' => now()->toIso8601String(),
         ], $status);
+    }
+
+    public function rules(Request $request): JsonResponse
+    {
+        /** @var \App\Models\EdgeDevice $device */
+        $device = $request->attributes->get('edge_device');
+        $building = $device->building;
+
+        return response()->json([
+            'building_id' => $building->id,
+            'rules' => $this->buildRulesPayload($building),
+            'config' => ['sync_interval_seconds' => 30],
+            'server_time' => now()->toIso8601String(),
+        ]);
+    }
+
+    private function buildRulesPayload($building): array
+    {
+        return $building->automationRules()->where('is_enabled', true)->get()->map(fn ($rule) => [
+            'id' => $rule->id,
+            'sensor_type' => $rule->sensor_type,
+            'operator' => $rule->operator,
+            'threshold' => $rule->threshold,
+            'action' => $rule->action,
+            'cooldown_seconds' => $rule->cooldown_seconds,
+        ])->all();
     }
 }

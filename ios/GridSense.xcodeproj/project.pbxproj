@@ -19,6 +19,9 @@
 		CB1234567890ABCDEF12345F /* DashboardViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = FB1234567890ABCDEF12345F /* DashboardViewModel.swift */; };
 		CB1234567890ABCDEF123460 /* APIService.swift in Sources */ = {isa = PBXBuildFile; fileRef = FB1234567890ABCDEF123460 /* APIService.swift */; };
 		CB1234567890ABCDEF123461 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = FB1234567890ABCDEF123462 /* Assets.xcassets */; };
+		CB1234567890ABCDEF123470 /* ProfileView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FB1234567890ABCDEF123470 /* ProfileView.swift */; };
+		CB1234567890ABCDEF123471 /* BuildingDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FB1234567890ABCDEF123471 /* BuildingDetailView.swift */; };
+		CB1234567890ABCDEF123472 /* SensorDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FB1234567890ABCDEF123472 /* SensorDetailView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -36,6 +39,9 @@
 		FB1234567890ABCDEF123461 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		FB1234567890ABCDEF123462 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		FB1234567890ABCDEF123463 /* GridSense.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = GridSense.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		FB1234567890ABCDEF123470 /* ProfileView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfileView.swift; sourceTree = "<group>"; };
+		FB1234567890ABCDEF123471 /* BuildingDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BuildingDetailView.swift; sourceTree = "<group>"; };
+		FB1234567890ABCDEF123472 /* SensorDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SensorDetailView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -104,6 +110,7 @@
 			isa = PBXGroup;
 			children = (
 				FB1234567890ABCDEF123458 /* LoginView.swift */,
+				FB1234567890ABCDEF123470 /* ProfileView.swift */,
 			);
 			path = Auth;
 			sourceTree = "<group>";
@@ -112,6 +119,7 @@
 			isa = PBXGroup;
 			children = (
 				FB1234567890ABCDEF123459 /* DashboardView.swift */,
+				FB1234567890ABCDEF123472 /* SensorDetailView.swift */,
 			);
 			path = Dashboard;
 			sourceTree = "<group>";
@@ -136,6 +144,7 @@
 			isa = PBXGroup;
 			children = (
 				FB1234567890ABCDEF12345C /* BuildingsView.swift */,
+				FB1234567890ABCDEF123471 /* BuildingDetailView.swift */,
 			);
 			path = Buildings;
 			sourceTree = "<group>";
@@ -245,6 +254,9 @@
 				CB1234567890ABCDEF12345E /* AuthViewModel.swift in Sources */,
 				CB1234567890ABCDEF12345F /* DashboardViewModel.swift in Sources */,
 				CB1234567890ABCDEF123460 /* APIService.swift in Sources */,
+				CB1234567890ABCDEF123470 /* ProfileView.swift in Sources */,
+				CB1234567890ABCDEF123471 /* BuildingDetailView.swift in Sources */,
+				CB1234567890ABCDEF123472 /* SensorDetailView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

@@ -4,8 +4,9 @@ import {
   ActivityIndicator, TouchableOpacity,
 } from 'react-native';
 import {api} from '../../services/api';
-import {DashboardData, Sensor, Alert, SystemStatus} from '../../types';
-import {MOCK_DASHBOARD} from '../../types';
+import {DashboardData, Sensor, Alert, SystemStatus, Building} from '../../types';
+import {MOCK_DASHBOARD, MOCK_BUILDINGS} from '../../types';
+import {useBuilding} from '../../context/BuildingContext';
 
 const TEAL = '#00D4A3';
 
@@ -83,18 +84,45 @@ function AlertRow({alert}: {alert: Alert}) {
   );
 }
 
+function BuildingPicker({buildings, selectedId, onSelect}: {
+  buildings: Building[];
+  selectedId: number;
+  onSelect: (id: number) => void;
+}) {
+  if (buildings.length <= 1) return null;
+  return (
+    <ScrollView
+      horizontal
+      showsHorizontalScrollIndicator={false}
+      style={styles.pickerBar}
+      contentContainerStyle={styles.pickerContent}>
+      {buildings.map(b => (
+        <TouchableOpacity
+          key={b.id}
+          style={[styles.pill, b.id === selectedId && styles.pillActive]}
+          onPress={() => onSelect(b.id)}>
+          <Text style={[styles.pillText, b.id === selectedId && styles.pillTextActive]}>
+            {b.name}
+          </Text>
+        </TouchableOpacity>
+      ))}
+    </ScrollView>
+  );
+}
+
 export default function DashboardScreen() {
+  const {selectedBuildingId, selectBuilding, buildings, setBuildings} = useBuilding();
   const [data, setData] = useState<DashboardData | null>(null);
   const [refreshing, setRefreshing] = useState(false);
 
   const load = useCallback(async () => {
     try {
-      const result = await api.dashboard.get(1);
+      const result = await api.dashboard.get(selectedBuildingId);
       setData(result);
     } catch {
       setData(MOCK_DASHBOARD);
     }
-  }, []);
+  }, [selectedBuildingId]);
 
   const onRefresh = useCallback(async () => {
     setRefreshing(true);
@@ -102,6 +130,16 @@ export default function DashboardScreen() {
     setRefreshing(false);
   }, [load]);
 
+  // Load buildings once on mount
+  useEffect(() => {
+    if (buildings.length === 0) {
+      api.buildings.list()
+        .then(setBuildings)
+        .catch(() => setBuildings(MOCK_BUILDINGS));
+    }
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Reload dashboard whenever selected building changes
   useEffect(() => { load(); }, [load]);
 
   if (!data) {
@@ -113,57 +151,63 @@ export default function DashboardScreen() {
   }
 
   return (
-    <ScrollView
-      style={styles.root}
-      contentContainerStyle={styles.content}
-      refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={TEAL} />}>
+    <View style={styles.root}>
+      <BuildingPicker
+        buildings={buildings}
+        selectedId={selectedBuildingId}
+        onSelect={selectBuilding}
+      />
+      <ScrollView
+        contentContainerStyle={styles.content}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={TEAL} />}>
 
-      {/* Building Header */}
-      <View style={styles.buildingCard}>
-        <View style={styles.buildingInfo}>
-          <Text style={styles.buildingName}>{data.building.name}</Text>
-          <Text style={styles.buildingAddr}>📍 {data.building.address}</Text>
+        {/* Building Header */}
+        <View style={styles.buildingCard}>
+          <View style={styles.buildingInfo}>
+            <Text style={styles.buildingName}>{data.building.name}</Text>
+            <Text style={styles.buildingAddr}>📍 {data.building.address}</Text>
+          </View>
+          {data.building.active_alerts > 0 && (
+            <View style={styles.alertBadge}>
+              <Text style={styles.alertBadgeText}>🔔 {data.building.active_alerts}</Text>
+            </View>
+          )}
         </View>
-        {data.building.active_alerts > 0 && (
-          <View style={styles.alertBadge}>
-            <Text style={styles.alertBadgeText}>🔔 {data.building.active_alerts}</Text>
-          </View>
+
+        {/* Status Grid */}
+        <View style={styles.grid}>
+          <StatusTile icon="⚡" label="Electricity" value={`${Math.round(data.electricity_usage)} kW`} status={data.building.electricity_status} />
+          <StatusTile icon="💧" label="Water" value={`${data.water_level}%`} status={data.building.water_status} />
+          <StatusTile icon="🛡️" label="Security" value={data.security_armed ? 'Armed' : 'Disarmed'} status={data.building.security_status} />
+        </View>
+
+        {/* Sensors */}
+        <Text style={styles.sectionTitle}>Live Sensors</Text>
+        <View style={styles.card}>
+          {data.sensors.map((s, i) => (
+            <React.Fragment key={s.id}>
+              {i > 0 && <View style={styles.divider} />}
+              <SensorRow sensor={s} />
+            </React.Fragment>
+          ))}
+        </View>
+
+        {/* Recent Alerts */}
+        {data.recent_alerts.length > 0 && (
+          <>
+            <Text style={styles.sectionTitle}>Recent Alerts</Text>
+            <View style={styles.card}>
+              {data.recent_alerts.slice(0, 3).map((a, i) => (
+                <React.Fragment key={a.id}>
+                  {i > 0 && <View style={styles.divider} />}
+                  <AlertRow alert={a} />
+                </React.Fragment>
+              ))}
+            </View>
+          </>
         )}
-      </View>
-
-      {/* Status Grid */}
-      <View style={styles.grid}>
-        <StatusTile icon="⚡" label="Electricity" value={`${Math.round(data.electricity_usage)} kW`} status={data.building.electricity_status} />
-        <StatusTile icon="💧" label="Water" value={`${data.water_level}%`} status={data.building.water_status} />
-        <StatusTile icon="🛡️" label="Security" value={data.security_armed ? 'Armed' : 'Disarmed'} status={data.building.security_status} />
-      </View>
-
-      {/* Sensors */}
-      <Text style={styles.sectionTitle}>Live Sensors</Text>
-      <View style={styles.card}>
-        {data.sensors.map((s, i) => (
-          <React.Fragment key={s.id}>
-            {i > 0 && <View style={styles.divider} />}
-            <SensorRow sensor={s} />
-          </React.Fragment>
-        ))}
-      </View>
-
-      {/* Recent Alerts */}
-      {data.recent_alerts.length > 0 && (
-        <>
-          <Text style={styles.sectionTitle}>Recent Alerts</Text>
-          <View style={styles.card}>
-            {data.recent_alerts.slice(0, 3).map((a, i) => (
-              <React.Fragment key={a.id}>
-                {i > 0 && <View style={styles.divider} />}
-                <AlertRow alert={a} />
-              </React.Fragment>
-            ))}
-          </View>
-        </>
-      )}
-    </ScrollView>
+      </ScrollView>
+    </View>
   );
 }
 
@@ -171,6 +215,19 @@ const styles = StyleSheet.create({
   root: {flex: 1, backgroundColor: '#F2F2F7'},
   content: {padding: 16, paddingBottom: 32, gap: 16},
   center: {flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: '#F2F2F7'},
+  pickerBar: {
+    backgroundColor: '#FFF',
+    borderBottomWidth: 1, borderBottomColor: '#E5E5EA',
+    flexGrow: 0,
+  },
+  pickerContent: {paddingHorizontal: 12, paddingVertical: 10, gap: 8, flexDirection: 'row'},
+  pill: {
+    paddingHorizontal: 14, paddingVertical: 7, borderRadius: 20,
+    backgroundColor: '#F2F2F7', borderWidth: 1, borderColor: '#E5E5EA',
+  },
+  pillActive: {backgroundColor: '#1A2E4A', borderColor: '#1A2E4A'},
+  pillText: {fontSize: 13, fontWeight: '500', color: '#3C3C43'},
+  pillTextActive: {color: '#FFF'},
   buildingCard: {
     backgroundColor: '#FFF', borderRadius: 16, padding: 16,
     flexDirection: 'row', alignItems: 'center',
